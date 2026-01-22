@@ -1,5 +1,5 @@
 (use-package eglot
-	;; :ensure t
+  ;; :ensure t
   :bind (:map eglot-mode-map
               ("<tab>" . company-complete)
               ("M-n" . flymake-goto-next-error)
@@ -28,7 +28,7 @@
   ((eglot-autoshutdown t)))
 
 (use-package eglot-java
-	:ensure t)
+  :ensure t)
 ;; (add-hook 'java-mode-hook
 ;;           (lambda ()
 ;;             (setq-local eglot-workspace-configuration
@@ -75,4 +75,4 @@
 ;;        (javascript-mode . eglot)
 ;;        ))
 
-(provide 'eglot-stuff)
+(provide 'init-eglot)

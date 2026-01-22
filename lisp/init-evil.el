@@ -1,100 +1,201 @@
-;; this function relies on the expand-region package
-(defun my/org-empahsize ()
+(defun set-keys ()
+  ;; https://github.com/emacs-evil/evil-collection#key-translation
+
+  (defvar my-intercept-mode-map (make-sparse-keymap)
+    "High precedence keymap.")
+
+  (define-minor-mode my-intercept-mode
+    "Global minor mode for higher precedence evil keybindings."
+    :global t)
+
+  (my-intercept-mode)
+
+  (dolist (state											 '(normal visual insert))
+    (evil-make-intercept-map
+     ;; NOTE: This requires an evil version from 2018-03-20 or later
+     (evil-get-auxiliary-keymap my-intercept-mode-map state t t)
+     state))
+
+  (evil-define-key										 '(insert) my-intercept-mode-map
+    (kbd "M-SPC")												 'nil
+    (kbd "C-u")												 'kill-start-of-line)
+
+  (evil-define-key										 '(normal visual) my-intercept-mode-map
+    (kbd "M-u")												 'universal-argument
+		(kbd "M-d")                         'my-duplicate-line
+    (kbd "M-S-u")												 'negative-argument
+    (kbd "z d")												 'dictionary-lookup-definition
+    ;; fix gj, gk when using evil-org-mode
+    ;; (kbd "gj")												 'evil-next-visual-line
+    ;; (kbd "gk")												 'evil-previous-visual-line
+    ;; (kbd "C-SPC")												 'toggle-input-method
+
+    ;; (kbd "C-w s")												 'my-split-window-below-and-switch
+    ;; (kbd "C-w v")												 'my-split-window-right-and-switch
+
+    ;; Leader keybindings
+    ;; NOTE: I use SPC instead of setting up <leader> because otherwise my-intercept-mode-map won't work, and things like <leader>al won't work either
+    (kbd "SPC w")                      'save-buffer
+    (kbd "SPC W")                      'write-file
+    (kbd "SPC =")                      'my-indent-buffer
+    (kbd "-")                      '(lambda () (interactive) (dired default-directory))
+    ;; (kbd "SPC al")										 'align-regexp
+    ;; (kbd "SPC a=")										 'my-align-single-equals
+    (kbd "SPC a")                       'org-agenda
+    (kbd "SPC B")											 'magit-blame-toggle
+    (kbd "SPC g")											 'magit-status
+    ;; (kbd "SPC l")											 'consult-flymake
+    (kbd "SPC y")											 'consult-yank-pop
+    (kbd "gs")                         'consult-ripgrep
+    (kbd "SPC R")											 'find-file-root
+    ;; (kbd "SPC S")											 'delete-trailing-whitespace
+    (kbd "SPC u")											 'undo-tree-visualize
+    (kbd "SPC M")											 'make-frame
+    (kbd "SPC W")											 'write-file
+    (kbd "SPC O")											 'browse-url-xdg-open
+
+    ;; (kbd "SPC s")											 'my-split-term
+    (kbd "SPC f")                      'find-file
+    (kbd "SPC v")											 'find-alternate-file
+    (kbd "SPC b")											 'switch-to-buffer
+    (kbd "SPC r")											 'consult-recent-file
+    (kbd "SPC j")											 'bookmark-jump
+    (kbd "SPC J")											 'my-bookmark-set
+    (kbd "SPC k")											 'my-close-current-buffer
+    (kbd "C-S-T")											 'my-open-last-closed
+    (kbd "SPC P")											 'project-switch-project
+    (kbd "SPC p")											 'project-find-file
+    (kbd "SPC c")											 'org-capture
+    (kbd "SPC C")											 'calc
+    ;; (kbd "SPC i")											 'consult-imenu
+    (kbd "SPC d")											 'my-diary-file-open
+    (kbd "SPC D")											 'my-journal-file-open
+    (kbd "SPC t")											 'my-org-todo-open
+    ;; (kbd "SPC s")                      '(lambda () (interactive) (find-file (org-file-path "week.org")))
+    ;; (kbd "SPC s")											 'my-chatgpt-switch-or-open
+    (kbd "SPC s")											 'vterm
+    (kbd "SPC T")											 'org-capture-todo
+    ;; (kbd "SPC n")											 '(lambda () (interactive) (org-capture nil "n"))
+    (kbd "SPC n")											 'my-notes-open
+    (kbd "SPC R")                      '(lambda () (interactive) (load-file user-init-file))
+    ;; (kbd "M-h")											 'mark-whole-buffer
+
+    ;; (kbd "M-e")											 '(lambda()
+		;; 																		(interactive)
+		;; 																		(my-anki-language-expand  "anki-english-words.org" "English Words" "anki-english-word"))
+    ;; (kbd "M-E")											 '(lambda()
+		;; 																		(interactive)
+		;; 																		(my-anki-language-expand  "anki-english-phrases.org" "English Phrases" "anki-english-phrase"))
+    ;; (kbd "M-a")											 '(lambda()
+		;; 																		(interactive)
+		;; 																		(my-anki-language-expand  "anki-arabic-words.org" "Arabic Words" "anki-arabic-word"))
+    ;; (kbd "M-A")											 '(lambda()
+		;; 																		(interactive)
+		;; 																		(my-anki-language-expand   "anki-arabic-phrases.org" "Arabic Phrases" "anki-arabic-phrase")))
+    ;; (kbd "M-e")											 '(lambda()
+    ;; 																				(interactive)
+    ;; 																				(my-org-insert-language-item "english-words.org" "English Words"))
+    ;; (kbd "M-E")											 '(lambda()
+    ;; 																				(interactive)
+    ;; 																				(my-org-insert-language-item  "english-phrases.org" "English Phrases"))
+    ;; (kbd "M-a")											 '(lambda()
+    ;; 																				(interactive)
+    ;; 																				(my-org-insert-language-item  "arabic-words.org" "Arabic Words"))
+    ;; (kbd "M-A")											 '(lambda()
+    ;; 																				(interactive)
+    ;; 																				(my-org-insert-language-item   "arabic-phrases.org" "Arabic Phrases")))
+    ;; (kbd "M-q")											 '(lambda()
+    ;; 																				(interactive)
+    ;; 																				(my-org-insert-h2tag "questions.org" "Questions")))
+    ;; (kbd "M-t")											 '(lambda()
+    ;; 																				(interactive)
+    ;; 																				(my-org-insert-h2tag org-todo-file "Index")))
+    ;; (kbd "M-b")											 '(lambda()
+    ;; 																				(interactive)
+    ;; 																				(my-org-insert-h2tag org-todo-file "Index")))
+    ;; (kbd "M-n")											 '(lambda()
+    ;; 																				(interactive)
+    ;; 																				(my-org-insert-h2tag "news.org" "News")))
+    ;; (kbd "M-Q")											 '(lambda()
+    ;; 																				(interactive)
+    ;; 																				(my-org-insert-h2tag "quotes.org" "Index"))
+    )
+	(evil-define-key										 '(normal visual) html-mode-map
+    (kbd "SPC o")											 'browse-url-of-buffer)
+
+	(evil-define-key										 '(normal visual) org-mode-map
+		(kbd "SPC /")											 'org-sparse-tree
+		(kbd "M-p")											   'anki-editor-push-notes
+		(kbd "SPC e")											 'my-org-emphasize
+		(kbd "M-b")											 'my-org-emphasize-bold
+		(kbd "SPC A")											 'my-mark-done-and-archive
+		(kbd "SPC i")											 'my-org-goto
+		;; (kbd "SPC E")											 'org-export-dispatch
+		(kbd "SPC E")											 'org-display-inline-images
+		(kbd "SPC xi")										 'org-clock-in
+		(kbd "SPC xo")										 'org-clock-out
+		(kbd "SPC xx")										 'org-clock-display
+		(kbd "SPC l")											 'org-store-link
+		(kbd "SPC L")											 'org-insert-link
+		(kbd "SPC o")											 'org-open-at-point
+		)
+
+	(evil-define-key										 '(normal visual) emacs-lisp-mode-map
+		(kbd "SPC e")											 'eval-last-sexp
+		(kbd "SPC E")											 'my-eval-region-or-buffer
+		(kbd "(")																 'evil-previous-open-paren
+		(kbd ")")																 'evil-next-close-paren)
+
+	;; c-c quit insert mode and so on
+	(define-key minibuffer-local-map (kbd "C-c")							 'minibuffer-keyboard-quit)
+	(evil-define-key 'insert 'global (kbd "C-c") 'evil-normal-state)
+	(evil-define-key 'visual 'global (kbd "C-c") 'evil-exit-visual-state)
+	)
+
+;; Global Bindings
+(global-set-key (kbd "M-v")						 'yank) ;; paste
+;; (global-set-key (kbd "M-v")						 'paste-from-clipboard) ;; (was: yank)
+;; (Global-set-key (kbd "M-S-v")						 'paste-from-primary)
+(global-set-key (kbd "C-w")						 'backward-kill-word)
+
+;; unset keys for M-0 through M-9
+;; M-[0-4] are especially annoying if they close windows or open new splits if envoked with universal-argument prefix
+(dotimes (i 10)
+  (global-unset-key (kbd (format "M-%d" i))))
+
+;; quit everything with escape whenever possible.
+(defun minibuffer-keyboard-quit ()
+  "Abort recursive edit.
+In Delete Selection mode, if the mark is active, just deactivate it;
+then it takes a second \\[keyboard-quit] to abort the minibuffer."
   (interactive)
-  (if (not (use-region-p))
-      (er/mark-word))
-  (org-emphasize))
+  (if (and delete-selection-mode transient-mark-mode mark-active)
+      (setq deactivate-mark  t)
+    (when (get-buffer "*Completions*") (delete-windows-on "*Completions*"))
+    (abort-recursive-edit)))
 
-(defun air--config-evil-leader ()
-  "Configure evil leader mode."
-  (evil-leader/set-leader "SPC")
-  (evil-leader/set-key-for-mode 'emacs-lisp-mode "e" 'eval-last-sexp)
-  ;;(evil-leader/set-key-for-mode 'org-mode "i" 'counsel-org-goto)
-  (evil-leader/set-key-for-mode 'org-mode "e" 'my/org-empahsize)
-  (evil-leader/set-key-for-mode 'org-mode "A" 'my/mark-done-and-archive)
-  (evil-leader/set-key-for-mode 'org-mode "/" 'org-sparse-tree)
-  (evil-leader/set-key-for-mode 'web-mode "o" 'browse-url-of-buffer)
-  (evil-leader/set-key
-    "aa" 'align-regexp
-    "a=" 'my-align-single-equals
-    ;; "B"  'magit-blame-toggle
-    ;; "f"  'helm-imenu            ;; Jump to function in buffer
-    "g"  'magit-status
-    ;; "h"  'fontify-and-browse    ;; HTML-ize the buffer and browse the result
-    "l"  'consult-flymake
-    "L"  'switch-to-flycheck-list-errors
-    ;; "L"  'whitespace-mode       ;; Show invisible characters
-    ;; "nn" 'air-narrow-dwim       ;; Narrow to region and enter normal mode
-    ;; "nw" 'air-org-narrow-to-prose-dwim
-    ;; "r"  'chrome-reload
-    "E" 'eval-expression
-    "y" 'consult-yank-pop
-    "y" 'consult-yank-pop
-		"G" 'consult-ripgrep
-		"R" 'find-file-root
-    "d" 'dired-jump
-    "S"  'delete-trailing-whitespace
-		"s" 'shell
-    "u" 'undo-tree-visualize
-    ;; "w"  'save-buffer
-    "M" 'make-frame
-    ;; "W"  'write-file
-    "O"  'browse-url-xdg-open
-    ;; "s"  'my/split-ansi-term
-    "F" 'indent-buffer
-    "f" 'find-file
-    "v" 'find-alternate-file
-    "b" 'switch-to-buffer
-    "r" 'consult-recent-file
-    "j" 'bookmark-jump
-    "J" 'bookmark-set
-    "k" 'kill-current-buffer
-    "K" 'kill-buffer
-    "P" 'project-switch-project
-    "p" 'project-find-file
-    "0" 'my/delete-window-and-rebalance
-    "c" 'org-capture
-    "i" 'consult-imenu
-    "D" 'my/diary-file-open
-    "t" 'org-capture-todo
-    "T" 'my/dashboard
-    "H" 'mark-whole-buffer
-    ;; "R" 'load-file user-init-file
-    ))
+(global-set-key (kbd "C-SPC")	'toggle-input-method)
+(define-key minibuffer-local-map (kbd "C-SPC")							 'toggle-input-method)
+(define-key minibuffer-local-ns-map [escape]					 'minibuffer-keyboard-quit)
+(define-key minibuffer-local-completion-map [escape]	 'minibuffer-keyboard-quit)
+(define-key minibuffer-local-must-match-map [escape]	 'minibuffer-keyboard-quit)
+(define-key minibuffer-local-isearch-map [escape]			 'minibuffer-keyboard-quit)
 
-;;   (defun magit-blame-toggle ()
-;;     "Toggle magit-blame-mode on and off interactively."
-;;     (interactive)
-;;     (if (and (boundp 'magit-blame-mode) magit-blame-mode)
-;;         (magit-blame-quit)
-;;       (call-interactively 'magit-blame))))
 
-(defun air--config-evil ()
+(define-key minibuffer-local-map (kbd "C-u")							 'kill-start-of-line)
 
-	;; quit corfu in normal mode
-	;; (add-hook 'evil-normal-state-entry-hook 'corfu-quit)
+;; prevent esc esc esc from quitting minibuffer
+(define-key minibuffer-local-map "\e\e\e" 'ignore)
+
+(defun config-evil ()
 
   "Configure evil mode."
   ;; Use Emacs state in these additional modes.
-  (dolist (mode '(calendar-mode
-                  ;; ag-mode
-                  ;; custom-mode
-                  ;; custom-new-theme-mode
-                  ;; dired-mode
+  (dolist (mode '(
                   eshell-mode
-                  flycheck-error-list-mode
                   git-rebase-mode
                   image-mode
-                  ;; hugo-mode
-                  ;; hugo-server-mode
-                  ;; hugo-process-mode
-                  ;; octopress-mode
-                  ;; octopress-server-mode
-                  ;; octopress-process-mode
-                  org-capture-mode
-                  ;; sunshine-mode
                   term-mode
-                  ;; deadgrep-mode
                   ))
     (evil-set-initial-state mode 'emacs))
 
@@ -106,110 +207,26 @@
                   magit-log-edit-mode))
     (add-to-list 'evil-insert-state-modes mode))
 
-  (add-to-list 'evil-buffer-regexps '("\\*Flycheck"))
+  (add-to-list 'evil-buffer-regexps '("\\*Flymake ")))
 
-  (evil-add-hjkl-bindings occur-mode-map 'emacs
-    (kbd "/")       'isearch-forward-regexp
-    (kbd "?")       'isearch-backward-regexp
-    (kbd "n")       'evil-search-next
-    (kbd "N")       'evil-search-previous
-    (kbd "C-d")     'evil-scroll-down
-    (kbd "C-u")     'evil-scroll-up
-    )
-
-  ;; Global bindings.
-  (evil-define-key 'normal global-map (kbd "<backspace>") #'execute-extended-command)
-  (evil-define-key 'normal org-mode-map (kbd "<tab>") #'org-cycle)
-  (evil-define-key 'normal global-map (kbd "C-u")  'evil-scroll-up)
-  (evil-define-key 'normal global-map (kbd "C-p")  'duplicate-line-or-region)
-  ;; (evil-define-key 'insert global-map (kbd "C-n")  'next-line)
-  ;; (evil-define-key 'insert global-map (kbd "C-p")  'previous-line)
-  ;; (evil-define-key 'insert global-map (kbd "C-e")     'end-of-line)
-  ;; (evil-define-key 'insert global-map (kbd "C-a")  'beginning-of-line)
-  ;; (evil-define-key 'normal global-map (kbd "C-S-<backspace>")  'backward-kill-line)
-  (evil-define-key 'normal global-map (kbd "<down>")  'evil-next-visual-line)
-  (evil-define-key 'normal global-map (kbd "<up>")    'evil-previous-visual-line)
-  (evil-define-key 'normal global-map (kbd "C-]")     'gtags-find-tag-from-here)
-  (evil-define-key 'normal global-map (kbd "g/")      'occur-last-search)
-  (evil-define-key 'normal global-map (kbd "[i")      'show-first-occurrence)
-  (evil-define-key 'normal global-map (kbd "z d")     'dictionary-lookup-definition)
-
-  (defun minibuffer-keyboard-quit ()
-    "Abort recursive edit.
-In Delete Selection mode, if the mark is active, just deactivate it;
-then it takes a second \\[keyboard-quit] to abort the minibuffer."
-    (interactive)
-    (if (and delete-selection-mode transient-mark-mode mark-active)
-        (setq deactivate-mark  t)
-      (when (get-buffer "*Completions*") (delete-windows-on "*Completions*"))
-      (abort-recursive-edit)))
-
-  ;; Make escape quit everything, whenever possible.
-  ;; (define-key evil-normal-state-map [escape] 'keyboard-escape-quit)
-  (define-key evil-visual-state-map [escape] 'keyboard-quit)
-  (define-key minibuffer-local-map [escape] 'minibuffer-keyboard-quit)
-  ;; (define-key ivy-minibuffer-map (kbd "<escape>") 'minibuffer-keyboard-quit)
-  (define-key minibuffer-local-ns-map [escape] 'minibuffer-keyboard-quit)
-  (define-key minibuffer-local-completion-map [escape] 'minibuffer-keyboard-quit)
-  (define-key minibuffer-local-must-match-map [escape] 'minibuffer-keyboard-quit)
-  (define-key minibuffer-local-isearch-map [escape] 'minibuffer-keyboard-quit)
-
-  )
-
-(defun air--apply-evil-other-package-configs ()
-  "Apply evil-dependent settings specific to other packages."
-
-  ;; Dired
-  (evil-define-key 'normal dired-mode-map (kbd "C-e") 'dired-toggle-read-only))
-
-(defmacro define-evil-or-global-key (key def &optional state)
-  "Define a key KEY with DEF in an Evil map, or in the global map.
-If the Evil map for STATE is defined (or `normal' if STATE is not
-provided) the key will be defined in that map.  Failing that, it will
-be defined globally.
-Note that STATE should be provided as an unquoted symbol.
-This macro provides a way to override Evil mappings in the appropriate
-Evil map in a manner that is compatible with environments where Evil
-is not used."
-  (let* ((evil-map-name (if state
-                            (concat "evil-" (symbol-name state) "-state-map")
-                          "evil-normal-state-map"))
-         (map (if (boundp (intern evil-map-name))
-                  (intern evil-map-name)
-                global-map)))
-    `(define-key ,map ,key ,def)))
-
-;; It should be before evil to work in buffers like scratch and others
-;; we should place evil variables in this function since it fires up evil
-(use-package evil-leader
-  :ensure t
+(use-package evil
   :init
   ;; for evil-collection
   (setq evil-want-C-u-scroll t)
+  ;; Disable C-i to jump forward to restore TAB functionality in Org mode.
+  (setq evil-want-C-i-jump nil)
   (setq evil-want-Y-yank-to-eol t)
   (setq evil-want-keybinding nil)
-  :config
-  (global-evil-leader-mode)
-  (air--config-evil-leader))
-
-
-(use-package evil
-  :ensure t
-  :commands (evil-mode evil-define-key)
-  :init
-  ;; (setq evil-want-C-i-jump nil) ;; preserves org <tab> cycling
-  ;; for evil-collection
-  ;; (setq evil-want-C-u-scroll t)
-  ;; (setq evil-want-Y-yank-to-eol t)
-  ;; (setq evil-want-keybinding nil)
-  :config
+  (setq evil-split-window-below t)
+  ;; no vim insert bindings
   (setq evil-disable-insert-state-bindings t)
-  (add-hook 'evil-mode-hook 'air--config-evil)
-  (evil-mode 1)
-	)
+  (setq evil-split-window-right t)
+  :config
+  (add-hook 'evil-mode-hook 'set-keys)
+  (add-hook 'evil-mode-hook 'config-evil)
+  (evil-mode 1))
 
 (use-package evil-org
-  :ensure t
   :after org
   :config
   (add-hook 'org-mode-hook 'evil-org-mode)
@@ -218,46 +235,98 @@ is not used."
   (require 'evil-org-agenda)
   (evil-org-agenda-set-keys))
 
-
 (use-package evil-surround
-  :ensure t
   :config
-  (global-evil-surround-mode))
-
-(air--apply-evil-other-package-configs)
+  (global-evil-surround-mode 1))
 
 (use-package evil-collection
-  :ensure t
   :after evil
   :config
   (setq evil-collection-mode-list
         '(
-          ;; deadgrep
+          calendar
+          calc
           dired
+          info
+          help
           ibuffer
           magit
-          ;; elfeed
-          ;; mu4e
-          which-key
+          doc-view
+          eshell
+          ripgrep
+          rg
+          flymake
+          flycheck
+          dictionary
+          compile
+          eldoc
+          image
+          ibuffer
+          man
+          eww
+          pdf
           ))
   (evil-collection-init))
 
 (use-package evil-nerd-commenter
-	:ensure t
-	:after evil
-	:config
-	(evilnc-default-hotkeys t)
-	)
+  :after evil
+  :config
+  (evilnc-default-hotkeys t))
 
-;; unbind C-x C-x for closing, and C-x C-z for suspending
-(global-unset-key (kbd "C-x C-c"))
-(global-unset-key (kbd "C-x C-z"))
-
+;; Automatic insert-mode for certain hooks
 (add-hook 'org-insert-heading-hook (apply-partially #'evil-insert 1))
 (add-hook 'org-capture-mode-hook 'evil-insert-state)
 
-;; corfu exit with evil-escape
-(advice-add 'evil-escape-func :after 'corfu-quit)
-(setq tab-always-indent 'complete)
+;; (setq tab-always-indent 'complete)
+
+;; set default undo-tree system if installed
+(when (package-installed-p 'undo-tree)
+  (evil-set-undo-system 'undo-tree))
+
+;; ;; change cursor shape
+;; (setq-default cursor-type 'box) ;; (bar . 3)
+;; (setq cursor-states '(
+;; 					  "evil-normal-state-cursor"
+;; 					  "evil-insert-state-cursor"
+;; 					  "evil-emacs-state-cursor"
+;; 					  "evil-visual-state-cursor"
+;; 					  "evil-motion-state-cursor"
+;; 					  "evil-replace-state-cursor"
+;; 					  "evil-operator-state-cursor"
+;; 					  ))
+;; (dolist (state cursor-states)
+;;   (set (intern state) cursor-type))
+;; ;; set blinking interval
+;; ;; (setq blink-cursor-interval 0.7)
+;; (add-hook 'minibuffer-setup-hook
+;;           (lambda ()
+;;             (setq-local cursor-type 'box)))
+
+;; (use-package evil-multiedit
+;;   :config
+;;   (evil-multiedit-default-keybinds))
+
+(use-package evil-numbers
+  :config
+  (evil-define-key '(normal visual) 'global (kbd "+") 'evil-numbers/inc-at-pt)
+  (evil-define-key '(normal visual) 'global (kbd "-") 'evil-numbers/dec-at-pt)
+  (evil-define-key '(normal visual) 'global (kbd "C-=") 'evil-numbers/inc-at-pt-incremental)
+  (evil-define-key '(normal visual) 'global (kbd "C--") 'evil-numbers/dec-at-pt-incremental))
+
+(when (package-installed-p 'org-download) ;; didn't work for (when (package-installed-p 'evil) so I put it the other way around instead
+	(evil-define-key										 '(normal visual) org-mode-map
+		(kbd "SPC RET")											 'org-download-yank))
+
+;; ;; fix clipboard
+;; (setq x-select-enable-clipboard nil)
+;; (define-key evil-visual-state-map (kbd "M-y") (kbd "\"+y"))
+;; ;; (define-key evil-normal-state-map (kbd "M-y") (kbd "\"+y")) ;; doesn't work
+;; (setq my-evil-keymaps '(evil-normal-state-map
+;;                         evil-insert-state-map
+;;                         evil-ex-completion-map
+;;                         evil-ex-search-keymap))
+;; (dolist (keymap my-evil-keymaps)
+;;   (define-key (eval keymap) (kbd "M-v") 'my-paste-from-clipboard)
+;;   (define-key (eval keymap) (kbd "M-V") 'my-paste-from-primary))
 
 (provide 'init-evil)
